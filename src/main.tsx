@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDown, ArrowRight, Check, Download, Feather, ShieldCheck, Sparkles } from 'lucide-react'
 import './styles.css'
+import './video.css'
 
 type Answers = { name:string; email:string; relationship:string; overallRating:number; qualityRating:number; communicationRating:number; speedRating:number; nps:number; bestPart:string; improve:string; nextService:string; testimonialConsent:boolean }
 const initial: Answers = { name:'', email:'', relationship:'', overallRating:0, qualityRating:0, communicationRating:0, speedRating:0, nps:-1, bestPart:'', improve:'', nextService:'', testimonialConsent:false }
@@ -10,6 +11,31 @@ function Brand({ compact=false }: {compact?:boolean}) { return <div className={`
 
 function Rating({ value, onChange, max=5 }: {value:number; onChange:(n:number)=>void; max?:number}) {
   return <div className={`rating ${max===10?'nps':''}`}>{Array.from({length:max+1-(max===5?1:0)},(_,i)=>max===5?i+1:i).map(n=><button type="button" key={n} className={value===n?'selected':''} onClick={()=>onChange(n)} aria-label={`${n} de ${max}`}>{n}</button>)}</div>
+}
+
+function ScrollVideo({ step }: { step:number }) {
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const frameRef = useRef(0)
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    const target = step < 0 ? 0 : Math.min(15, step * 2.5)
+    cancelAnimationFrame(frameRef.current)
+    const seek = () => {
+      const delta = target - video.currentTime
+      if (Math.abs(delta) < .035) { video.currentTime = target; return }
+      video.currentTime += delta * .12
+      frameRef.current = requestAnimationFrame(seek)
+    }
+    const start = () => { frameRef.current = requestAnimationFrame(seek) }
+    if (video.readyState >= 1) start()
+    else video.addEventListener('loadedmetadata', start, { once:true })
+    return () => { cancelAnimationFrame(frameRef.current); video.removeEventListener('loadedmetadata', start) }
+  }, [step])
+  return <video ref={videoRef} className="artefact-video" muted playsInline preload="auto" poster="/featherstone-artefact.png">
+    <source src="/video/featherstone-scroll.webm" type="video/webm"/>
+    <source src="/video/featherstone-scroll.mp4" type="video/mp4"/>
+  </video>
 }
 
 function Survey() {
@@ -25,7 +51,7 @@ function Survey() {
   if(done) return <main className="complete"><div className="complete-orbit"/><Brand/><div className="success-icon"><Check/></div><p className="eyebrow">TRANSMISIÓN COMPLETADA</p><h1>Tu perspectiva ya forma<br/>parte del laboratorio.</h1><p>Gracias por ayudarnos a diseñar una mejor experiencia.</p><button className="primary" onClick={()=>{setAnswers(initial);setStep(-1);setDone(false)}}>Volver al inicio</button></main>
   return <main className="app">
     <header><Brand compact/><div className="progress-meta"><span>{step<0?'INICIO':`0${step+1} / 0${total}`}</span><div className="progress"><i style={{width:`${Math.max(0,(step+1)/total*100)}%`}}/></div></div></header>
-    <div className="visual" aria-hidden="true"><div className="grid"/><div className="halo"/><img src="/featherstone-artefact.png" style={{transform:`translateY(${step<0?4:-step*1.4}%) scale(${step<0?1:1+step*.055})`,filter:`saturate(${1-step*.07}) contrast(${1+step*.05})`,opacity:step>5?.35:.82}}/><div className={`scan-lines state-${Math.max(0,step)}`}/><div className="coordinates">FL — 18.4861° N<br/>CORE / {step<2?'ASSEMBLED':step<5?'EXPOSED':'SIGNAL'}</div></div>
+    <div className="visual" aria-hidden="true"><div className="grid"/><div className="halo"/><ScrollVideo step={step}/><div className={`scan-lines state-${Math.max(0,step)}`}/><div className="coordinates">FL — 18.4861° N<br/>CORE / {step<2?'ASSEMBLED':step<5?'EXPOSED':'SIGNAL'}</div></div>
     <section className="panel">
       {step<0 && <div className="screen intro"><p className="eyebrow"><Sparkles size={13}/> FEEDBACK PROTOCOL 01</p><h1>Construyamos lo<br/>próximo, <em>mejor.</em></h1><p className="lead">Una conversación de 3 minutos sobre tu experiencia con Featherstone Lab.</p><div className="trust"><ShieldCheck size={17}/> Respuestas privadas · Datos protegidos</div><button className="primary" onClick={next}>Iniciar experiencia <ArrowRight size={18}/></button><span className="scroll-hint"><ArrowDown size={14}/> DESLIZA PARA EXPLORAR</span></div>}
       {step===0 && <Screen n="01" title="Primero, cuéntanos tu relación con el Lab."><div className="choices">{['Soy cliente actual','Trabajé con ustedes antes','Colaboré como partner','Aún estoy explorando'].map(x=><button className={answers.relationship===x?'active':''} onClick={()=>update('relationship',x)} key={x}><span>{x}</span><i>{answers.relationship===x?<Check size={16}/>:<ArrowRight size={16}/>}</i></button>)}</div></Screen>}
