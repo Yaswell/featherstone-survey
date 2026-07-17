@@ -40,24 +40,52 @@
 }
 .intro .lead { margin-top:24px; }
 .intro .trust {
-  font-size:12px;
+  font-size:14px;
   line-height:1.4;
-  letter-spacing:.035em;
-  color:#a6b1af;
+  letter-spacing:.025em;
+  color:#c0c8c6;
   margin-bottom:34px;
 }
 .intro .scroll-hint {
   margin-top:34px;
-  font-size:11px;
+  font-size:13px;
   line-height:1.4;
-  letter-spacing:.15em;
-  color:#8b9694;
+  letter-spacing:.13em;
+  color:#aeb8b6;
+}
+.intro > .eyebrow {
+  font-size:13px;
+  letter-spacing:.16em;
+  color:#62eee3;
+}
+.question > .eyebrow {
+  font-size:12px;
+  color:#60e9de;
+}
+.question .helper {
+  font-size:13px;
+  line-height:1.55;
+  color:#abb5b3;
+  letter-spacing:.015em;
+}
+.question small {
+  font-size:11px;
+  color:#929d9b;
+}
+.scale-labels {
+  font-size:11px;
+  color:#9aa5a3;
+  letter-spacing:.02em;
+}
+.question label {
+  font-size:12px;
+  color:#aeb7b5;
 }
 .service-helper {
   margin-top:-28px;
   margin-bottom:28px;
-  font-size:11px;
-  color:#8f9a98;
+  font-size:13px;
+  color:#abb5b3;
 }
 
 .energy-word {
