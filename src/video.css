@@ -33,6 +33,12 @@
 }
 .panel .screen { width: min(620px, 44vw); }
 .question h2 { max-width: 580px; }
+.intro h1 {
+  font-size: clamp(56px, 5.7vw, 104px);
+  line-height: .92;
+  letter-spacing: -.062em;
+}
+.intro .lead { margin-top:24px; }
 
 .energy-word {
   position: relative;
