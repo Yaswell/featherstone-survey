@@ -19,8 +19,20 @@ function ScrollVideo({ step }: { step:number }) {
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
-    const target = step < 0 ? 0 : Math.min(15, step * 2.5)
     cancelAnimationFrame(frameRef.current)
+    if (step < 0) {
+      const begin = performance.now()
+      const breathe = (now:number) => {
+        const phase = (Math.sin((now - begin) / 1150 * Math.PI) + 1) / 2
+        video.currentTime = .12 + phase * 1.05
+        frameRef.current = requestAnimationFrame(breathe)
+      }
+      const startBreathe = () => { frameRef.current = requestAnimationFrame(breathe) }
+      if (video.readyState >= 1) startBreathe()
+      else video.addEventListener('loadedmetadata', startBreathe, { once:true })
+      return () => { cancelAnimationFrame(frameRef.current); video.removeEventListener('loadedmetadata', startBreathe) }
+    }
+    const target = Math.min(15, step * 2.5)
     const seek = () => {
       const delta = target - video.currentTime
       if (Math.abs(delta) < .035) { video.currentTime = target; return }
@@ -53,7 +65,7 @@ function Survey() {
     <header><Brand compact/><div className="progress-meta"><span>{step<0?'INICIO':`0${step+1} / 0${total}`}</span><div className="progress"><i style={{width:`${Math.max(0,(step+1)/total*100)}%`}}/></div></div></header>
     <div className="visual" aria-hidden="true"><div className="grid"/><div className="halo"/><ScrollVideo step={step}/><div className={`scan-lines state-${Math.max(0,step)}`}/><div className="coordinates">FL — 18.4861° N<br/>CORE / {step<2?'ASSEMBLED':step<5?'EXPOSED':'SIGNAL'}</div></div>
     <section className="panel">
-      {step<0 && <div className="screen intro"><p className="eyebrow"><Sparkles size={13}/> FEEDBACK PROTOCOL 01</p><h1>Construyamos lo<br/>próximo, <em>mejor.</em></h1><p className="lead">Una conversación de 3 minutos sobre tu experiencia con Featherstone Lab.</p><div className="trust"><ShieldCheck size={17}/> Respuestas privadas · Datos protegidos</div><button className="primary" onClick={next}>Iniciar experiencia <ArrowRight size={18}/></button><span className="scroll-hint"><ArrowDown size={14}/> DESLIZA PARA EXPLORAR</span></div>}
+      {step<0 && <div className="screen intro"><p className="eyebrow"><Sparkles size={13}/> FEEDBACK PROTOCOL 01</p><h1>Construyamos lo<br/>próximo, <em className="energy-word">mejor.</em></h1><p className="lead">Una conversación de 3 minutos sobre tu experiencia con Featherstone Lab.</p><div className="trust"><ShieldCheck size={17}/> Respuestas privadas · Datos protegidos</div><button className="primary" onClick={next}>Comenzar <ArrowRight size={18}/></button><span className="scroll-hint"><ArrowDown size={14}/> AVANZA A TU RITMO</span></div>}
       {step===0 && <Screen n="01" title="Primero, cuéntanos tu relación con el Lab."><div className="choices">{['Soy cliente actual','Trabajé con ustedes antes','Colaboré como partner','Aún estoy explorando'].map(x=><button className={answers.relationship===x?'active':''} onClick={()=>update('relationship',x)} key={x}><span>{x}</span><i>{answers.relationship===x?<Check size={16}/>:<ArrowRight size={16}/>}</i></button>)}</div></Screen>}
       {step===1 && <Screen n="02" title="En general, ¿cómo fue tu experiencia?"><p className="helper">1 = muy por debajo · 5 = excepcional</p><Rating value={answers.overallRating} onChange={v=>update('overallRating',v)}/></Screen>}
       {step===2 && <Screen n="03" title="Evaluemos las capas del servicio."><div className="metrics"><Metric label="Calidad del resultado" value={answers.qualityRating} set={v=>update('qualityRating',v)}/><Metric label="Comunicación" value={answers.communicationRating} set={v=>update('communicationRating',v)}/><Metric label="Agilidad y tiempos" value={answers.speedRating} set={v=>update('speedRating',v)}/></div></Screen>}
