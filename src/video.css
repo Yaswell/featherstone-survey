@@ -127,18 +127,66 @@
 
 @media (max-width: 850px) {
   .artefact-video {
-    top: -5%;
-    right: 0;
-    width: 100%;
-    height: 58%;
-    object-position: center top;
-    opacity: 0.58;
+    top: -3%;
+    right: -8%;
+    width: 112%;
+    height: 57%;
+    object-position: right top;
+    opacity: 0.68;
     -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
     mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
   }
   .panel .screen { width: 100%; }
   .app { background:#000; }
+  .panel { padding-left:24px; padding-right:24px; }
+  .intro h1 {
+    font-size:clamp(52px, 15vw, 72px);
+    line-height:.94;
+    letter-spacing:-.065em;
+  }
+  .intro .lead {
+    font-size:17px;
+    line-height:1.65;
+    color:#b1bab8;
+  }
+  .intro > .eyebrow,
+  .question > .eyebrow { font-size:13px; }
+  .intro .trust { font-size:14px; }
+  .intro .scroll-hint {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+  }
+  .question h2 {
+    font-size:clamp(37px, 10.5vw, 48px);
+    line-height:1.08;
+  }
+  .question .helper,
+  .service-helper { font-size:14px; line-height:1.5; }
+  .choices button {
+    min-height:68px;
+    padding:19px 18px;
+    font-size:16px;
+  }
+  .metric > span { font-size:15px; }
+  .rating button { min-height:48px; font-size:15px; }
+  .rating.nps button { font-size:13px; }
+  .scale-labels,
+  .question small { font-size:12px; }
+  .question label { font-size:13px; }
+  .question input,
+  .question textarea { font-size:16px; }
+  nav .back { font-size:15px; }
+  nav .primary { font-size:15px; min-height:52px; }
   .complete { padding:50vh 24px 100px; align-content:start; }
-  .complete .completion-visual .artefact-video { right:0; }
+  .complete .completion-visual .artefact-video { right:-8%; }
   .complete .completion-visual::after { background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.92) 45%,transparent 76%); }
+}
+
+@media (min-width: 851px) and (max-width: 1100px) {
+  .panel { padding-left:42px; padding-right:42px; }
+  .panel .screen { width:min(540px, 53vw); }
+  .question h2 { font-size:clamp(38px, 4.5vw, 50px); }
+  .artefact-video { right:-5vw; width:65vw; }
 }
